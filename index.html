@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE AI IMPOSTOR — Vụ Án Bản Báo Cáo Biến Mất</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #080b10;
+      --panel: #111823;
+      --panel-2: #0d1420;
+      --border: #22303f;
+      --border-soft: #1a2531;
+      --text-primary: #dbe4ee;
+      --text-secondary: #7c8ba3;
+      --cyan: #2dd4e8;
+      --cyan-dim: rgba(45, 212, 232, .14);
+      --amber: #f0a839;
+      --amber-dim: rgba(240, 168, 57, .14);
+      --danger: #f2685c;
+      --success: #4fd68c;
+      --font-ui: 'Inter', system-ui, sans-serif;
+      --font-mono: 'Roboto Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(ellipse at 50% -10%, #0f1720 0%, var(--bg-deep) 55%);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 14px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    .console {
+      width: 100%;
+      max-width: 760px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(45, 212, 232, .03);
+    }
+
+    /* ===== Header / case bar ===== */
+    .case-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .04em;
+      color: var(--text-secondary);
+    }
+
+    .case-bar .dot-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .dot.active {
+      background: var(--cyan);
+      box-shadow: 0 0 6px var(--cyan);
+    }
+
+    .case-title {
+      color: var(--cyan);
+      font-weight: 500;
+    }
+
+    .case-clock {
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .case-clock .pip {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .25;
+      }
+    }
+
+    /* ===== Viewport ===== */
+    .viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #050709;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(.85) contrast(1.05) brightness(.85);
+      animation: fadein .5s ease;
+    }
+
+    @keyframes fadein {
+      from {
+        opacity: 0;
+        transform: scale(1.02);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .viewport::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .12) 0px, rgba(0, 0, 0, .12) 1px, transparent 2px, transparent 4px);
+      pointer-events: none;
+      mix-blend-mode: overlay;
+    }
+
+    .viewport::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 55%, rgba(8, 11, 16, .9) 100%);
+      pointer-events: none;
+    }
+
+    .evidence-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(8, 11, 16, .75);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      padding: 4px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      backdrop-filter: blur(2px);
+      z-index: 2;
+    }
+
+    .placeholder-note {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: rgba(219, 228, 238, .35);
+      z-index: 2;
+    }
+
+    /* ===== Dialogue box ===== */
+    .dialogue-wrap {
+      padding: 16px 18px 18px;
+      background: var(--panel);
+    }
+
+    .speaker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speaker::before {
+      content: "▍";
+      color: var(--cyan);
+    }
+
+    .dialogue-text {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-primary);
+      min-height: 78px;
+    }
+
+    .dialogue-text .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 16px;
+      background: var(--cyan);
+      margin-left: 2px;
+      vertical-align: -2px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    /* ===== Choices ===== */
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 2px 18px 18px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      padding: 11px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color .15s ease, background .15s ease, transform .1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+      transform: translateX(2px);
+    }
+
+    .choice-btn:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .choice-btn:active {
+      transform: translateX(2px) scale(.995);
+    }
+
+    .choice-btn .arrow {
+      color: var(--cyan);
+      opacity: 0;
+      transition: opacity .15s ease;
+    }
+
+    .choice-btn:hover .arrow {
+      opacity: 1;
+    }
+
+    .choice-btn.done {
+      opacity: .45;
+      cursor: default;
+      border-style: dashed;
+    }
+
+    .choice-btn.done:hover {
+      transform: none;
+      background: var(--panel-2);
+      border-color: var(--border);
+    }
+
+    .choice-btn.primary {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+    }
+
+    .choice-btn.primary:hover {
+      background: rgba(240, 168, 57, .22);
+    }
+
+    .choice-btn:disabled,
+    .choice-btn.disabled {
+      opacity: .6;
+      cursor: not-allowed !important;
+      pointer-events: none;
+      border-color: var(--border);
+      background: var(--panel-2);
+      transform: none !important;
+    }
+
+    .calling-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .calling-status .pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: pulse 1s infinite;
+    }
+
+    /* ===== Footer / evidence toggle ===== */
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px 16px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .evidence-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 7px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: border-color .15s ease, color .15s ease;
+    }
+
+    .evidence-toggle:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .evidence-count {
+      background: var(--cyan);
+      color: #04222a;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 1px 7px;
+      font-size: 10px;
+    }
+
+    .restart-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(124, 139, 163, .6);
+    }
+
+    /* ===== Evidence log drawer ===== */
+    .evidence-drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 9, .7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .evidence-drawer.open {
+      display: flex;
+    }
+
+    .evidence-panel {
+      width: 100%;
+      max-width: 440px;
+      max-height: 80vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      border-radius: 10px;
+      box-shadow: 0 0 40px rgba(45, 212, 232, .15);
+    }
+
+    .evidence-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--cyan);
+      letter-spacing: .06em;
+      position: sticky;
+      top: 0;
+      background: var(--panel);
+    }
+
+    .evidence-panel-head button {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 16px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .evidence-list {
+      padding: 10px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .evidence-item {
+      border: 1px solid var(--border-soft);
+      border-left: 3px solid var(--cyan);
+      background: var(--panel-2);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .evidence-item .ev-index {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--amber);
+      letter-spacing: .06em;
+    }
+
+    .evidence-item .ev-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      margin: 4px 0 2px;
+    }
+
+    .evidence-item .ev-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .evidence-empty {
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-family: var(--font-mono);
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    /* ===== Start / end overlays ===== */
+    .end-title {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      margin-bottom: 6px;
+    }
+
+    .end-title.win {
+      color: var(--success);
+    }
+
+    .end-title.lose {
+      color: var(--danger);
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      background: var(--panel-2);
+      border: 1px solid var(--border-soft);
+      color: var(--amber);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: .92em;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 600px) {
+      body {
+        padding: 0;
+        align-items: stretch;
+      }
+
+      .console {
+        max-width: 100%;
+        min-height: 100vh;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .viewport {
+        aspect-ratio: 4/3;
+      }
+
+      .dialogue-wrap {
+        padding: 14px 14px 14px;
+      }
+
+      .dialogue-text {
+        font-size: 14px;
+        line-height: 1.6;
+        min-height: 64px;
+      }
+
+      .speaker {
+        font-size: 10px;
+      }
+
+      .choices {
+        padding: 2px 14px 14px;
+        gap: 7px;
+      }
+
+      .choice-btn {
+        font-size: 13px;
+        padding: 11px 12px;
+      }
+
+      .footer-bar {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 14px 14px;
+      }
+
+      .restart-hint {
+        font-size: 9px;
+        order: 2;
+        flex-basis: 100%;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .case-bar {
+        flex-wrap: wrap;
+        gap: 5px 10px;
+        padding: 8px 12px;
+      }
+
+      .case-title {
+        font-size: 10px;
+      }
+
+      .case-clock {
+        font-size: 10px;
+      }
+
+      .viewport {
+        aspect-ratio: 1/1;
+      }
+
+      .evidence-tag {
+        font-size: 9px;
+        padding: 3px 7px;
+      }
+
+      .placeholder-note {
+        display: none;
+      }
+
+      .dialogue-text {
+        font-size: 13.5px;
+      }
+
+      .choice-btn {
+        font-size: 12.5px;
+        padding: 10px 11px;
+      }
+
+      .evidence-toggle {
+        font-size: 10px;
+        padding: 6px 10px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .evidence-drawer {
+        padding: 0;
+        align-items: flex-end;
+      }
+
+      .evidence-panel {
+        max-width: 100%;
+        max-height: 85vh;
+        width: 100%;
+        border-radius: 14px 14px 0 0;
+        border: 1px solid var(--cyan);
+        border-bottom: none;
+      }
+    }
+
+    @media (hover:none) {
+      .choice-btn:hover {
+        border-color: var(--border);
+        background: var(--panel-2);
+        transform: none;
+      }
+
+      .choice-btn:active {
+        border-color: var(--cyan);
+        background: var(--cyan-dim);
+      }
+
+      .choice-btn .arrow {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="console">
+    <div class="case-bar">
+      <div class="dot-row">
+        <span class="dot active"></span>
+        <span class="case-title">CASE #0417 — THE AI IMPOSTOR</span>
+      </div>
+      <div class="case-clock"><span class="pip"></span><span id="clock">10:00</span></div>
+    </div>
+
+    <div class="viewport">
+      <!-- #image: default fallback, overwritten per scene by JS -->
+      <img id="viewport-img" src="images/bg_crime_scene.png" alt="Bối cảnh hiện trường">
+      <div class="evidence-tag" id="viewport-tag">HIỆN TRƯỜNG</div>
+      <div class="placeholder-note" id="viewport-filename">images/bg_crime_scene.png</div>
+    </div>
+
+    <div class="dialogue-wrap">
+      <div class="speaker" id="speaker-name">ĐỘI TRƯỞNG ĐIỀU TRA</div>
+      <div class="dialogue-text" id="dialogue-text"></div>
+    </div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="footer-bar">
+      <button class="evidence-toggle" id="evidence-toggle-btn">
+        🗂 KHO BẰNG CHỨNG <span class="evidence-count" id="evidence-count">0</span>
+      </button>
+      <div class="restart-hint" id="restart-hint">Chỉ còn 10 phút — báo cáo phải được tìm lại</div>
+    </div>
+  </div>
+
+  <div class="evidence-drawer" id="evidence-drawer">
+    <div class="evidence-panel">
+      <div class="evidence-panel-head">
+        <span>KHO BẰNG CHỨNG — CASE #0417</span>
+        <button id="evidence-close-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="evidence-list" id="evidence-list">
+        <div class="evidence-empty">Chưa thu thập bằng chứng nào.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio placeholders. Actual playback is triggered via JS Audio() calls — see script below for the #audio comments next to each trigger point. -->
+  <audio id="bgm" loop></audio>
+  <!-- #audio: audio/bgm_mystery.mp3 (nhạc nền xuyên suốt, bí ẩn, tempo chậm) -->
+
+  <script>
+
+    const activeSfxList = new Set();
+
+    function stopAllSfx() {
+      activeSfxList.forEach(a => {
+        try {
+          a.pause();
+          a.currentTime = 0;
+        } catch (e) { }
+      });
+      activeSfxList.clear();
+
+      try {
+        typingSfx.pause();
+        typingSfx.currentTime = 0;
+      } catch (e) { }
+    }
+
+    function playSfx(path, onEndCallback = null) {
+      try {
+        const a = new Audio(path);
+        a.volume = 0.6;
+        activeSfxList.add(a);
+
+        const cleanup = () => {
+          activeSfxList.delete(a);
+          if (onEndCallback) {
+            const cb = onEndCallback;
+            onEndCallback = null;
+            cb();
+          }
+        };
+
+        a.addEventListener('ended', cleanup);
+        a.addEventListener('error', cleanup);
+
+        const playPromise = a.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {
+            cleanup();
+          });
+        }
+        return a;
+      } catch (e) {
+        if (onEndCallback) onEndCallback();
+        return null;
+      }
+    }
+
+    // ---- Âm thanh gõ phím (typing SFX) — dùng lại 1 Audio object để tránh giật/lag khi gõ nhanh ----
+    const typingSfx = new Audio('audio/sfx_typing.mp3'); // #audio: audio/sfx_typing.mp3 (tiếng gõ phím ngắn, nhẹ)
+    typingSfx.volume = 1.0;
+    function playTypingTick() {
+      try {
+        typingSfx.currentTime = 0;
+        typingSfx.play().catch(() => { /* im lặng nếu chưa có file thật */ });
+      } catch (e) { }
+    }
+
+    // ---- Game state ----
+    const state = {
+      flags: { camera: false, phone: false, camera_analyzed: false, chatbot_analyzed: false },
+      evidence: [], // {title, desc}
+      currentNode: 'intro'
+    };
+
+    let timerSeconds = 10 * 60; // 10:00 hiển thị dạng mm:ss (chỉ mang tính không khí, không auto game-over)
+    let timerHandle = null;
+
+    function startTimer() {
+      clearInterval(timerHandle);
+      timerHandle = setInterval(() => {
+        if (timerSeconds <= 0) { clearInterval(timerHandle); return; }
+        timerSeconds--;
+        const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+        const s = String(timerSeconds % 60).padStart(2, '0');
+        document.getElementById('clock').textContent = `${m}:${s}`;
+      }, 1000);
+    }
+    function stopTimer() { clearInterval(timerHandle); }
+
+    function addEvidence(title, desc) {
+      if (state.evidence.find(e => e.title === title)) return;
+      state.evidence.push({ title, desc });
+      document.getElementById('evidence-count').textContent = state.evidence.length;
+      renderEvidenceList();
+    }
+
+    function renderEvidenceList() {
+      const list = document.getElementById('evidence-list');
+      if (state.evidence.length === 0) {
+        list.innerHTML = '<div class="evidence-empty">Chưa thu thập bằng chứng nào.</div>';
+        return;
+      }
+      list.innerHTML = state.evidence.map((e, i) => `
+    <div class="evidence-item">
+      <div class="ev-index">BẰNG CHỨNG #${String(i + 1).padStart(2, '0')}</div>
+      <div class="ev-title">${e.title}</div>
+      <div class="ev-desc">${e.desc}</div>
+    </div>
+  `).join('');
+    }
+
+    // ---- Typewriter effect cho khung thoại ----
+    let typeHandle = null;
+    function typeText(text, cb) {
+      const el = document.getElementById('dialogue-text');
+      el.innerHTML = '';
+      let i = 0;
+      clearInterval(typeHandle);
+      typingSfx.pause();
+      typingSfx.currentTime = 0;
+      const cursor = document.createElement('span');
+      cursor.className = 'cursor';
+      typeHandle = setInterval(() => {
+        if (i < text.length) {
+          el.textContent = text.slice(0, i + 1);
+          el.appendChild(cursor);
+          i++;
+          if (i % 2 === 0) playTypingTick();
+        } else {
+          clearInterval(typeHandle);
+          typingSfx.pause();
+          typingSfx.currentTime = 0;
+          if (cb) cb();
+        }
+      }, 16);
+    }
+
+    // ---- Story nodes (node-based narrative) ----
+    const storyNodes = {
+
+      intro: {
+        speaker: 'HỆ THỐNG',
+        text: '14:00 chiều. Phòng máy CLB AI. Chiếc laptop chứa bản báo cáo quan trọng đã biến mất khỏi bàn làm việc. Buổi báo cáo sắp bắt đầu — bạn chỉ có 10 phút để tìm ra sự thật trước khi mọi thứ quá muộn.',
+        image: 'images/bg_crime_scene.png', tag: 'BẮT ĐẦU VỤ ÁN',
+        choices: [
+          { label: 'Bắt đầu điều tra', go: 'scene1' }
+        ]
+      },
+
+      scene1: {
+        speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
+        text: 'Bàn làm việc trống trơn, chỉ còn dây sạc bỏ lại. Cần thu thập manh mối trước khi thời gian cạn kiệt.',
+        image: 'images/bg_crime_scene.png', tag: 'HIỆN TRƯỜNG',
+        dynamicChoices: () => {
+          const c = [];
+          if (!state.flags.camera) c.push({ label: '🎥 Soi camera an ninh', go: 'scene1_camera' });
+          if (!state.flags.phone) c.push({ label: '☎️ Nghe điện thoại bàn vừa reo', go: 'scene1_phone' });
+          if (state.flags.camera && state.flags.phone) c.push({ label: '➡️ Tiếp tục điều tra', go: 'scene2', primary: true });
+          return c;
+        }
+      },
+
+      scene1_camera: {
+        speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
+        text: 'Camera an ninh ghi lại một bóng người xuất hiện lúc 13:47 — ngay trước giờ mất laptop. Bạn lưu lại đoạn ảnh làm bằng chứng.',
+        image: 'images/evidence_camera.png', tag: 'BẰNG CHỨNG: ẢNH CAMERA',
+        onEnter: () => { state.flags.camera = true; addEvidence('Ảnh Camera An Ninh', 'Ghi lại một bóng người xuất hiện tại hiện trường lúc 13:47, ngay trước thời điểm laptop biến mất.'); playSfx('audio/sfx_beep.mp3'); /* #audio: audio/sfx_beep.mp3 */ },
+        choices: [{ label: 'Quay lại hiện trường', go: 'scene1' }]
+      },
+
+      scene1_phone: {
+        speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
+        text: 'Điện thoại bàn reo lên bất thường. Nhấc máy, bạn nghe một giọng nói kỳ lạ — đều đều, hơi máy móc — cảnh báo "đừng tìm bản báo cáo". Cuộc gọi được ghi âm tự động.',
+        image: 'images/bg_crime_scene.png', tag: 'BẰNG CHỨNG: GHI ÂM CUỘC GỌI',
+        lockUntilCallEnds: true,
+        onEnter: () => {
+          state.flags.phone = true;
+          addEvidence('Ghi âm cuộc gọi ẩn danh', 'Giọng nói đều đều, thiếu cảm xúc tự nhiên, cảnh báo không được tìm bản báo cáo.');
+        },
+        choices: [
+          { label: '↩️ Quay lại hiện trường', go: 'scene1', primary: true }
+        ]
+      },
+
+      scene2: {
+        speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
+        text: 'Phóng to bức ảnh camera an ninh. Có điều gì đó không ổn với bóng người trong ảnh — nhìn kỹ vào chi tiết.',
+        image: 'images/evidence_camera.png', tag: 'PHÂN TÍCH ẢNH CAMERA',
+        choices: [
+          { label: 'Bàn tay có 6 ngón và chữ trên áo bị méo dị dạng', go: 'scene2_correct' },
+          { label: 'Thủ phạm đeo khẩu trang kín mặt', go: 'scene2_wrong' }
+        ]
+      },
+
+      scene2_wrong: {
+        speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
+        text: 'Khoan đã — khẩu trang không giải thích được độ méo lạ ở bàn tay và dòng chữ trên áo. Có gì đó khác thường hơn thế. Nhìn lại đi.',
+        image: 'images/evidence_camera.png', tag: 'CHƯA ĐỦ THUYẾT PHỤC',
+        onEnter: () => { playSfx('audio/sfx_wrong.mp3'); /* #audio: audio/sfx_wrong.mp3 */ },
+        choices: [{ label: 'Soi lại bức ảnh', go: 'scene2' }]
+      },
+
+      scene2_correct: {
+        speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
+        text: 'Chính xác. Bàn tay sáu ngón, dòng chữ trên áo bị bóp méo vô nghĩa — đây không phải người thật, mà là một bức ảnh do AI tạo sinh, được dàn dựng để đánh lạc hướng camera.',
+        image: 'images/evidence_camera.png', tag: 'NHẬN ĐỊNH: ẢNH DO AI TẠO RA',
+        onEnter: () => { state.flags.camera_analyzed = true; addEvidence('Nhận định: Ảnh do AI tạo ra', 'Bàn tay 6 ngón và chữ trên áo bị dị dạng — dấu hiệu điển hình của ảnh sinh bởi AI, dùng để đánh lạc hướng.'); playSfx('audio/sfx_correct.mp3'); /* #audio: audio/sfx_correct.mp3 */ },
+        choices: [{ label: 'Tiếp tục điều tra', go: 'scene3', primary: true }]
+      },
+
+      scene3: {
+        speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
+        text: 'Trên bàn có một máy tính vẫn còn mở. Lịch sử trò chuyện với một chatbot AI chưa bị xóa hết. Kiểm tra xem thủ phạm đã hỏi những gì.',
+        image: 'images/evidence_chatbot_history.png', tag: 'PHÂN TÍCH LỊCH SỬ CHATBOT',
+        choices: [
+          { label: 'Lịch sử hỏi tạo Voice AI, Ảnh AI và ẩn thư mục bằng code', go: 'scene3_correct' },
+          { label: 'Lịch sử chỉ toàn bài tập Toán cao cấp', go: 'scene3_wrong' }
+        ]
+      },
+
+      scene3_wrong: {
+        speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
+        text: 'Bài tập Toán không liên quan gì đến vụ án này. Kiểm tra kỹ hơn các đoạn hội thoại gần thời điểm 13:40 — ngay trước khi laptop mất tích.',
+        image: 'images/evidence_chatbot_history.png', tag: 'CHƯA ĐỦ THUYẾT PHỤC',
+        onEnter: () => { playSfx('audio/sfx_wrong.mp3'); /* #audio: audio/sfx_wrong.mp3 */ },
+        choices: [{ label: 'Kiểm tra lại lịch sử chatbot', go: 'scene3' }]
+      },
+
+      scene3_correct: {
+        speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
+        text: 'Đúng vậy. Lịch sử cho thấy các lệnh: tạo giọng nói AI giả lập, tạo ảnh chân dung giả, và một đoạn code dùng để ẩn thư mục chứa dữ liệu. Ba mảnh ghép này khớp hoàn hảo với hiện trường.',
+        image: 'images/evidence_chatbot_history.png', tag: 'BẰNG CHỨNG: LỊCH SỬ CHATBOT',
+        onEnter: () => { state.flags.chatbot_analyzed = true; addEvidence('Lịch sử Chatbot', 'Yêu cầu tạo Voice AI, tạo ảnh chân dung AI, và viết code ẩn thư mục — khớp với các bằng chứng đã thu thập.'); playSfx('audio/sfx_correct.mp3'); /* #audio: audio/sfx_correct.mp3 */ },
+        choices: [{ label: 'Tiếp tục điều tra', go: 'scene4', primary: true }]
+      },
+
+      scene4: {
+        speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
+        text: 'Một file script xóa log còn sót lại trong thùng rác hệ thống. Dòng comment cuối cùng ghi rõ: "# Generated by ChatGPT - Assistant Module". Đã đến lúc chỉ ra hung thủ. Ai trong ba người là thủ phạm thật sự?',
+        image: 'images/evidence_code_script.png', tag: 'BẰNG CHỨNG CUỐI: ĐOẠN SCRIPT',
+        choices: [
+          { label: 'Nam (Ban Truyền thông)', go: 'lose' },
+          { label: 'An (Ban Chuyên môn)', go: 'win' },
+          { label: 'Bình (Ban Nhân sự)', go: 'lose' }
+        ]
+      },
+
+      win: {
+        speaker: 'KẾT QUẢ ĐIỀU TRA',
+        text: 'Chính xác — An! Giỏi Python và thạo Chatbot AI, An đã dùng chính công cụ AI để tạo ảnh camera giả, giọng nói đe dọa giả, và viết script ẩn thư mục chứa bản báo cáo nhằm câu giờ trước hạn nộp. Trước bằng chứng không thể chối cãi, An thừa nhận toàn bộ sự việc. Bản báo cáo được tìm lại đúng giờ.',
+        image: 'images/bg_victory.png', tag: 'PHÁ ÁN THÀNH CÔNG',
+        isEnd: true, endType: 'win',
+        onEnter: () => {
+          stopTimer();
+          bgm.pause();
+          bgm.currentTime = 0;
+          playSfx('audio/bgm_victory.mp3'); /* #audio: audio/bgm_victory.mp3 */
+        },
+        choices: [{ label: '🔁 Chơi lại từ đầu', go: 'restart' }]
+      },
+
+      lose: {
+        speaker: 'KẾT QUẢ ĐIỀU TRA',
+        text: 'Không đủ bằng chứng để buộc tội người bạn vừa chọn — nghi phạm thật sự vẫn còn tự do. Đồng hồ điểm 15:00. Buổi báo cáo chính thức thất bại vì thiếu tài liệu.',
+        image: 'images/bg_gameover.png', tag: 'HẾT GIỜ',
+        isEnd: true, endType: 'lose',
+        onEnter: () => {
+          stopTimer();
+          bgm.pause();
+          bgm.currentTime = 0;
+          playSfx('audio/bgm_game_over.mp3') || playSfx('audio/bgm_gameover.mp3'); /* #audio: audio/bgm_game_over.mp3 */
+        },
+        choices: [{ label: '🔁 Thử lại', go: 'restart' }]
+      }
+    };
+
+    function goToNode(id) {
+      if (id === 'restart') { resetGame(); return; }
+      const node = storyNodes[id];
+      if (!node) return;
+      state.currentNode = id;
+
+      if (node.onEnter) node.onEnter();
+
+      // ---- Cập nhật viewport ----
+      const img = document.getElementById('viewport-img');
+      img.style.animation = 'none';
+      requestAnimationFrame(() => { img.style.animation = ''; });
+      img.src = node.image; // #image: xem chú thích tại storyNodes[key].image ở trên
+      img.alt = node.tag || '';
+      document.getElementById('viewport-tag').textContent = node.tag || '';
+      document.getElementById('viewport-filename').textContent = node.image;
+
+      document.getElementById('speaker-name').textContent = node.speaker;
+
+      // ---- Typewriter ----
+      typeText(node.text);
+
+      // ---- Choices ----
+      const choicesEl = document.getElementById('choices');
+      choicesEl.innerHTML = '';
+
+      if (node.lockUntilCallEnds) {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn disabled';
+        btn.disabled = true;
+        btn.innerHTML = `<span class="calling-status"><span class="pip"></span> 📞 Đang phát ghi âm cuộc gọi... (Vui lòng nghe hết)</span>`;
+        choicesEl.appendChild(btn);
+
+        let callFinished = false;
+        const unlock = () => {
+          if (callFinished) return;
+          callFinished = true;
+          btn.disabled = false;
+          btn.classList.remove('disabled');
+          btn.className = 'choice-btn primary';
+          btn.innerHTML = `<span>↩️ Quay lại hiện trường</span><span class="arrow">→</span>`;
+          btn.onclick = () => {
+            stopAllSfx();
+            playSfx('audio/sfx_click.mp3');
+            goToNode('scene1');
+          };
+        };
+
+        const audioObj = playSfx('audio/deepfake_call.mp3', unlock);
+        if (!audioObj) {
+          unlock();
+        }
+      } else {
+        const list = (node.dynamicChoices ? node.dynamicChoices() : node.choices) || [];
+        list.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn' + (choice.primary ? ' primary' : '');
+          btn.innerHTML = `<span>${choice.label}</span><span class="arrow">→</span>`;
+          btn.addEventListener('click', () => {
+            stopAllSfx(); // Tự động dừng các SFX đang phát trước đó
+            playSfx('audio/sfx_click.mp3'); /* #audio: audio/sfx_click.mp3 */
+            goToNode(choice.go);
+          });
+          choicesEl.appendChild(btn);
+        });
+      }
+
+      document.getElementById('restart-hint').textContent = node.isEnd
+        ? (node.endType === 'win' ? 'Vụ án đã khép lại.' : 'Vụ án kết thúc — thử lại để tìm ra sự thật.')
+        : 'Chỉ còn 10 phút — báo cáo phải được tìm lại';
+    }
+
+    function resetGame() {
+      stopAllSfx();
+      state.flags = { camera: false, phone: false, camera_analyzed: false, chatbot_analyzed: false };
+      state.evidence = [];
+      document.getElementById('evidence-count').textContent = 0;
+      renderEvidenceList();
+      timerSeconds = 10 * 60;
+      document.getElementById('clock').textContent = '10:00';
+      startTimer();
+      bgm.currentTime = 0;
+      bgm.play().catch(() => { });
+      goToNode('intro');
+    }
+
+    // ---- Evidence drawer toggle ----
+    document.getElementById('evidence-toggle-btn').addEventListener('click', () => {
+      document.getElementById('evidence-drawer').classList.add('open');
+    });
+    document.getElementById('evidence-close-btn').addEventListener('click', () => {
+      document.getElementById('evidence-drawer').classList.remove('open');
+    });
+    document.getElementById('evidence-drawer').addEventListener('click', (e) => {
+      if (e.target.id === 'evidence-drawer') e.target.classList.remove('open');
+    });
+
+    // ---- Init ----
+    const bgm = document.getElementById('bgm');
+    bgm.src = 'audio/bgm_mystery.mp3'; // #audio: audio/bgm_mystery.mp3
+    bgm.volume = 0.25;
+    document.body.addEventListener('click', () => { bgm.play().catch(() => { }); }, { once: true });
+
+    startTimer();
+    goToNode('intro');
+  </script>
+
+</body>
+
+</html>
