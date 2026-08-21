@@ -28,6 +28,45 @@
       --font-mono: 'Roboto Mono', monospace;
     }
 
+    body.outdoor-mode {
+      --bg-deep: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #283548;
+      --border: #3e516a;
+      --border-soft: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --cyan: #00e5ff;
+      --cyan-dim: rgba(0, 229, 255, .18);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, .18);
+      --danger: #fb7185;
+      --success: #34d399;
+      background: radial-gradient(ellipse at 50% -10%, #1e293b 0%, var(--bg-deep) 65%);
+    }
+
+    body.outdoor-mode .viewport img {
+      filter: saturate(0.95) contrast(1.1) brightness(0.98);
+    }
+
+    body.outdoor-mode .viewport::before {
+      background: linear-gradient(180deg, transparent 65%, rgba(15, 23, 42, .75) 100%);
+    }
+
+    body.outdoor-mode .viewport::after {
+      opacity: 0.35;
+    }
+
+    body.outdoor-mode .choice-btn {
+      font-weight: 500;
+      border-color: #3e516a;
+    }
+
+    body.outdoor-mode .dialogue-text {
+      font-weight: 500;
+      color: #ffffff;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -43,6 +82,7 @@
       align-items: center;
       justify-content: center;
       padding: 24px 14px;
+      transition: background .2s ease, color .2s ease;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -60,6 +100,7 @@
       border-radius: 10px;
       overflow: hidden;
       box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(45, 212, 232, .03);
+      transition: background .2s ease, border-color .2s ease;
     }
 
     /* ===== Header / case bar ===== */
@@ -74,6 +115,7 @@
       font-size: 11px;
       letter-spacing: .04em;
       color: var(--text-secondary);
+      transition: background .2s ease, border-color .2s ease;
     }
 
     .case-bar .dot-row {
@@ -97,6 +139,45 @@
     .case-title {
       color: var(--cyan);
       font-weight: 500;
+    }
+
+    .case-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+      transform: translateY(-1px);
+    }
+
+    .theme-toggle-btn:active {
+      transform: translateY(0);
+    }
+
+    body.outdoor-mode .theme-toggle-btn {
+      background: rgba(0, 229, 255, .15);
+      border-color: var(--cyan);
+      color: #ffffff;
     }
 
     .case-clock {
@@ -571,12 +652,21 @@
     @media (max-width: 420px) {
       .case-bar {
         flex-wrap: wrap;
-        gap: 5px 10px;
+        gap: 6px 10px;
         padding: 8px 12px;
       }
 
       .case-title {
         font-size: 10px;
+      }
+
+      .case-actions {
+        gap: 8px;
+      }
+
+      .theme-toggle-btn {
+        font-size: 9px;
+        padding: 2px 6px;
       }
 
       .case-clock {
@@ -654,7 +744,13 @@
         <span class="dot active"></span>
         <span class="case-title">CASE #0417 — THE AI IMPOSTOR</span>
       </div>
-      <div class="case-clock"><span class="pip"></span><span id="clock">10:00</span></div>
+      <div class="case-actions">
+        <button class="theme-toggle-btn" id="theme-toggle-btn" title="Chuyển sang Chế độ Ngoài trời (Tương phản cao)">
+          <span class="theme-icon" id="theme-icon">☀️</span>
+          <span class="theme-label" id="theme-label">NGOÀI TRỜI</span>
+        </button>
+        <div class="case-clock"><span class="pip"></span><span id="clock">10:00</span></div>
+      </div>
     </div>
 
     <div class="viewport">
@@ -697,16 +793,48 @@
 
   <script>
 
+    const bgm = document.getElementById('bgm');
+    bgm.src = 'audio/bgm_mystery.mp3'; // #audio: audio/bgm_mystery.mp3
+    bgm.volume = 0.25;
+
+    let bgmPauseCount = 0;
+    let bgmWasPlayingBeforePause = false;
+
+    function pauseBgmForSfx() {
+      if (bgmPauseCount === 0) {
+        if (!bgm.paused) {
+          bgmWasPlayingBeforePause = true;
+          bgm.pause();
+        }
+      }
+      bgmPauseCount++;
+    }
+
+    function resumeBgmAfterSfx() {
+      if (bgmPauseCount > 0) {
+        bgmPauseCount--;
+      }
+      if (bgmPauseCount === 0) {
+        const currentNodeObj = storyNodes[state.currentNode];
+        const isGameOver = currentNodeObj && currentNodeObj.isEnd;
+        if (bgmWasPlayingBeforePause && !isGameOver) {
+          bgm.play().catch(() => {});
+        }
+      }
+    }
+
     const activeSfxList = new Set();
 
     function stopAllSfx() {
-      activeSfxList.forEach(a => {
+      const currentList = Array.from(activeSfxList);
+      activeSfxList.clear();
+      currentList.forEach(a => {
         try {
           a.pause();
           a.currentTime = 0;
+          if (a._cleanup) a._cleanup();
         } catch (e) { }
       });
-      activeSfxList.clear();
 
       try {
         typingSfx.pause();
@@ -714,14 +842,24 @@
       } catch (e) { }
     }
 
-    function playSfx(path, onEndCallback = null) {
+    function playSfx(path, onEndCallback = null, pauseBgm = false) {
       try {
         const a = new Audio(path);
         a.volume = 0.6;
         activeSfxList.add(a);
 
+        if (pauseBgm) {
+          pauseBgmForSfx();
+        }
+
+        let cleanedUp = false;
         const cleanup = () => {
+          if (cleanedUp) return;
+          cleanedUp = true;
           activeSfxList.delete(a);
+          if (pauseBgm) {
+            resumeBgmAfterSfx();
+          }
           if (onEndCallback) {
             const cb = onEndCallback;
             onEndCallback = null;
@@ -729,6 +867,7 @@
           }
         };
 
+        a._cleanup = cleanup;
         a.addEventListener('ended', cleanup);
         a.addEventListener('error', cleanup);
 
@@ -886,7 +1025,7 @@
         speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
         text: 'Khoan đã — khẩu trang không giải thích được độ méo lạ ở bàn tay và dòng chữ trên áo. Có gì đó khác thường hơn thế. Nhìn lại đi.',
         image: 'images/evidence_camera.png', tag: 'CHƯA ĐỦ THUYẾT PHỤC',
-        onEnter: () => { playSfx('audio/sfx_wrong.mp3'); /* #audio: audio/sfx_wrong.mp3 */ },
+        onEnter: () => { playSfx('audio/sfx_wrong.mp3', null, true); /* #audio: audio/sfx_wrong.mp3 */ },
         choices: [{ label: 'Soi lại bức ảnh', go: 'scene2' }]
       },
 
@@ -894,7 +1033,7 @@
         speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
         text: 'Chính xác. Bàn tay sáu ngón, dòng chữ trên áo bị bóp méo vô nghĩa — đây không phải người thật, mà là một bức ảnh do AI tạo sinh, được dàn dựng để đánh lạc hướng camera.',
         image: 'images/evidence_camera.png', tag: 'NHẬN ĐỊNH: ẢNH DO AI TẠO RA',
-        onEnter: () => { state.flags.camera_analyzed = true; addEvidence('Nhận định: Ảnh do AI tạo ra', 'Bàn tay 6 ngón và chữ trên áo bị dị dạng — dấu hiệu điển hình của ảnh sinh bởi AI, dùng để đánh lạc hướng.'); playSfx('audio/sfx_correct.mp3'); /* #audio: audio/sfx_correct.mp3 */ },
+        onEnter: () => { state.flags.camera_analyzed = true; addEvidence('Nhận định: Ảnh do AI tạo ra', 'Bàn tay 6 ngón và chữ trên áo bị dị dạng — dấu hiệu điển hình của ảnh sinh bởi AI, dùng để đánh lạc hướng.'); playSfx('audio/sfx_correct.mp3', null, true); /* #audio: audio/sfx_correct.mp3 */ },
         choices: [{ label: 'Tiếp tục điều tra', go: 'scene3', primary: true }]
       },
 
@@ -912,7 +1051,7 @@
         speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
         text: 'Bài tập Toán không liên quan gì đến vụ án này. Kiểm tra kỹ hơn các đoạn hội thoại gần thời điểm 13:40 — ngay trước khi laptop mất tích.',
         image: 'images/evidence_chatbot_history.png', tag: 'CHƯA ĐỦ THUYẾT PHỤC',
-        onEnter: () => { playSfx('audio/sfx_wrong.mp3'); /* #audio: audio/sfx_wrong.mp3 */ },
+        onEnter: () => { playSfx('audio/sfx_wrong.mp3', null, true); /* #audio: audio/sfx_wrong.mp3 */ },
         choices: [{ label: 'Kiểm tra lại lịch sử chatbot', go: 'scene3' }]
       },
 
@@ -920,7 +1059,7 @@
         speaker: 'ĐỘI TRƯỞNG ĐIỀU TRA',
         text: 'Đúng vậy. Lịch sử cho thấy các lệnh: tạo giọng nói AI giả lập, tạo ảnh chân dung giả, và một đoạn code dùng để ẩn thư mục chứa dữ liệu. Ba mảnh ghép này khớp hoàn hảo với hiện trường.',
         image: 'images/evidence_chatbot_history.png', tag: 'BẰNG CHỨNG: LỊCH SỬ CHATBOT',
-        onEnter: () => { state.flags.chatbot_analyzed = true; addEvidence('Lịch sử Chatbot', 'Yêu cầu tạo Voice AI, tạo ảnh chân dung AI, và viết code ẩn thư mục — khớp với các bằng chứng đã thu thập.'); playSfx('audio/sfx_correct.mp3'); /* #audio: audio/sfx_correct.mp3 */ },
+        onEnter: () => { state.flags.chatbot_analyzed = true; addEvidence('Lịch sử Chatbot', 'Yêu cầu tạo Voice AI, tạo ảnh chân dung AI, và viết code ẩn thư mục — khớp với các bằng chứng đã thu thập.'); playSfx('audio/sfx_correct.mp3', null, true); /* #audio: audio/sfx_correct.mp3 */ },
         choices: [{ label: 'Tiếp tục điều tra', go: 'scene4', primary: true }]
       },
 
@@ -942,6 +1081,7 @@
         isEnd: true, endType: 'win',
         onEnter: () => {
           stopTimer();
+          bgmWasPlayingBeforePause = false;
           bgm.pause();
           bgm.currentTime = 0;
           playSfx('audio/bgm_victory.mp3'); /* #audio: audio/bgm_victory.mp3 */
@@ -956,6 +1096,7 @@
         isEnd: true, endType: 'lose',
         onEnter: () => {
           stopTimer();
+          bgmWasPlayingBeforePause = false;
           bgm.pause();
           bgm.currentTime = 0;
           playSfx('audio/bgm_game_over.mp3') || playSfx('audio/bgm_gameover.mp3'); /* #audio: audio/bgm_game_over.mp3 */
@@ -1012,7 +1153,7 @@
           };
         };
 
-        const audioObj = playSfx('audio/deepfake_call.mp3', unlock);
+        const audioObj = playSfx('audio/deepfake_call.mp3', unlock, true);
         if (!audioObj) {
           unlock();
         }
@@ -1045,6 +1186,8 @@
       timerSeconds = 10 * 60;
       document.getElementById('clock').textContent = '10:00';
       startTimer();
+      bgmWasPlayingBeforePause = true;
+      bgmPauseCount = 0;
       bgm.currentTime = 0;
       bgm.play().catch(() => { });
       goToNode('intro');
@@ -1061,11 +1204,47 @@
       if (e.target.id === 'evidence-drawer') e.target.classList.remove('open');
     });
 
+    // ---- Theme toggle (Outdoor / Standard Dark) ----
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeLabel = document.getElementById('theme-label');
+
+    function updateThemeUI(isOutdoor) {
+      if (isOutdoor) {
+        document.body.classList.add('outdoor-mode');
+        themeIcon.textContent = '🌙';
+        themeLabel.textContent = 'PHÒNG TỐI';
+        themeToggleBtn.title = 'Chuyển về Chế độ Tối tiêu chuẩn';
+      } else {
+        document.body.classList.remove('outdoor-mode');
+        themeIcon.textContent = '☀️';
+        themeLabel.textContent = 'NGOÀI TRỜI';
+        themeToggleBtn.title = 'Chuyển sang Chế độ Ngoài trời (Tương phản cao)';
+      }
+    }
+
+    const savedTheme = localStorage.getItem('theme_mode');
+    if (savedTheme === 'outdoor') {
+      updateThemeUI(true);
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isOutdoor = document.body.classList.toggle('outdoor-mode');
+      localStorage.setItem('theme_mode', isOutdoor ? 'outdoor' : 'dark');
+      updateThemeUI(isOutdoor);
+      playSfx('audio/sfx_click.mp3');
+    });
+
     // ---- Init ----
-    const bgm = document.getElementById('bgm');
-    bgm.src = 'audio/bgm_mystery.mp3'; // #audio: audio/bgm_mystery.mp3
-    bgm.volume = 0.25;
-    document.body.addEventListener('click', () => { bgm.play().catch(() => { }); }, { once: true });
+    document.body.addEventListener('click', () => {
+      if (bgmPauseCount === 0 && !storyNodes[state.currentNode]?.isEnd) {
+        bgm.play().then(() => {
+          bgmWasPlayingBeforePause = true;
+        }).catch(() => { });
+      } else {
+        bgmWasPlayingBeforePause = true;
+      }
+    }, { once: true });
 
     startTimer();
     goToNode('intro');
