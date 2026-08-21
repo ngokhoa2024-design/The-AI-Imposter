@@ -220,10 +220,106 @@
     .viewport img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      background: #050709;
       display: block;
       filter: saturate(.85) contrast(1.05) brightness(.85);
       animation: fadein .5s ease;
+      cursor: zoom-in;
+    }
+
+    .zoom-hint-btn {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(8, 11, 16, .75);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .04em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all .15s ease;
+    }
+
+    .zoom-hint-btn:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+    }
+
+    /* ===== Image Zoom Modal (Lightbox) ===== */
+    .image-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 9, .92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 70;
+      padding: 16px;
+      animation: fadein .15s ease;
+    }
+
+    .image-modal.open {
+      display: flex;
+    }
+
+    .image-modal-content {
+      position: relative;
+      max-width: 96vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      border-radius: 8px;
+      padding: 8px;
+      box-shadow: 0 0 50px rgba(0, 229, 255, .25);
+    }
+
+    .image-modal-content img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 4px;
+      display: block;
+    }
+
+    .image-modal-close {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .6);
+    }
+
+    .image-modal-caption {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amber);
+      text-align: center;
+      letter-spacing: .05em;
     }
 
     @keyframes fadein {
@@ -609,7 +705,7 @@
       }
 
       .viewport {
-        aspect-ratio: 4/3;
+        aspect-ratio: 16/9;
       }
 
       .dialogue-wrap {
@@ -674,7 +770,7 @@
       }
 
       .viewport {
-        aspect-ratio: 1/1;
+        aspect-ratio: 16/9;
       }
 
       .evidence-tag {
@@ -757,6 +853,7 @@
       <!-- #image: default fallback, overwritten per scene by JS -->
       <img id="viewport-img" src="images/bg_crime_scene.png" alt="Bối cảnh hiện trường">
       <div class="evidence-tag" id="viewport-tag">HIỆN TRƯỜNG</div>
+      <button class="zoom-hint-btn" id="zoom-img-btn" title="Chạm để xem ảnh toàn màn hình">🔍 Phóng to</button>
       <div class="placeholder-note" id="viewport-filename">images/bg_crime_scene.png</div>
     </div>
 
@@ -784,6 +881,14 @@
       <div class="evidence-list" id="evidence-list">
         <div class="evidence-empty">Chưa thu thập bằng chứng nào.</div>
       </div>
+    </div>
+  </div>
+
+  <div class="image-modal" id="image-modal">
+    <div class="image-modal-content">
+      <button class="image-modal-close" id="modal-close-btn" aria-label="Đóng">✕</button>
+      <img id="modal-img" src="images/bg_crime_scene.png" alt="Ảnh phóng to">
+      <div class="image-modal-caption" id="modal-caption">HIỆN TRƯỜNG</div>
     </div>
   </div>
 
@@ -1233,6 +1338,35 @@
       localStorage.setItem('theme_mode', isOutdoor ? 'outdoor' : 'dark');
       updateThemeUI(isOutdoor);
       playSfx('audio/sfx_click.mp3');
+    });
+
+    // ---- Image zoom modal handlers ----
+    const imageModal = document.getElementById('image-modal');
+    const modalImg = document.getElementById('modal-img');
+    const modalCaption = document.getElementById('modal-caption');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const zoomImgBtn = document.getElementById('zoom-img-btn');
+    const viewportImg = document.getElementById('viewport-img');
+    const viewportTag = document.getElementById('viewport-tag');
+
+    function openImageModal() {
+      modalImg.src = viewportImg.src;
+      modalCaption.textContent = viewportTag.textContent || 'BẰNG CHỨNG';
+      imageModal.classList.add('open');
+    }
+
+    function closeImageModal() {
+      imageModal.classList.remove('open');
+    }
+
+    viewportImg.addEventListener('click', openImageModal);
+    zoomImgBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openImageModal();
+    });
+    modalCloseBtn.addEventListener('click', closeImageModal);
+    imageModal.addEventListener('click', (e) => {
+      if (e.target.id === 'image-modal') closeImageModal();
     });
 
     // ---- Init ----
