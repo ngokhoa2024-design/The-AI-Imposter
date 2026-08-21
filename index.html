@@ -180,6 +180,39 @@
       color: #ffffff;
     }
 
+    .credits-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+
+    .credits-btn:hover {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+      transform: translateY(-1px);
+    }
+
+    .credits-btn:active {
+      transform: translateY(0);
+    }
+
+    body.outdoor-mode .credits-btn {
+      background: rgba(251, 191, 36, .15);
+      border-color: var(--amber);
+      color: #ffffff;
+    }
+
     .case-clock {
       color: var(--amber);
       display: flex;
@@ -532,6 +565,12 @@
       border-top: 1px solid var(--border-soft);
     }
 
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .evidence-toggle {
       display: flex;
       align-items: center;
@@ -544,12 +583,18 @@
       padding: 7px 12px;
       border-radius: 20px;
       cursor: pointer;
-      transition: border-color .15s ease, color .15s ease;
+      transition: border-color .15s ease, color .15s ease, background .15s ease;
     }
 
     .evidence-toggle:hover {
       border-color: var(--cyan);
       color: var(--cyan);
+    }
+
+    .credits-toggle:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-dim);
     }
 
     .evidence-count {
@@ -658,6 +703,115 @@
       font-family: var(--font-mono);
       text-align: center;
       padding: 20px 0;
+    }
+
+    /* ===== Credits Modal ===== */
+    .credits-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 9, .75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 20px;
+    }
+
+    .credits-modal.open {
+      display: flex;
+    }
+
+    .credits-panel {
+      width: 100%;
+      max-width: 480px;
+      background: var(--panel);
+      border: 1px solid var(--amber);
+      border-radius: 10px;
+      box-shadow: 0 0 40px rgba(240, 168, 57, .15);
+      overflow: hidden;
+      animation: fadein .2s ease;
+    }
+
+    .credits-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--amber);
+      letter-spacing: .06em;
+      background: var(--panel-2);
+    }
+
+    .credits-panel-head button {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 16px;
+      cursor: pointer;
+      line-height: 1;
+      transition: color .15s ease;
+    }
+
+    .credits-panel-head button:hover {
+      color: var(--text-primary);
+    }
+
+    .credits-list {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .credit-card {
+      border: 1px solid var(--border-soft);
+      border-left: 3px solid var(--amber);
+      background: var(--panel-2);
+      border-radius: 6px;
+      padding: 11px 13px;
+      transition: border-color .15s ease, transform .15s ease;
+    }
+
+    .credit-card:hover {
+      border-color: var(--border);
+      transform: translateX(2px);
+    }
+
+    .credit-card.cyan-card {
+      border-left-color: var(--cyan);
+    }
+
+    .credit-card.purple-card {
+      border-left-color: #a78bfa;
+    }
+
+    .credit-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .credit-value {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .credit-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.45;
     }
 
     /* ===== Start / end overlays ===== */
@@ -798,18 +952,27 @@
     }
 
     @media (max-width: 600px) {
-      .evidence-drawer {
+      .evidence-drawer,
+      .credits-modal {
         padding: 0;
         align-items: flex-end;
       }
 
-      .evidence-panel {
+      .evidence-panel,
+      .credits-panel {
         max-width: 100%;
         max-height: 85vh;
         width: 100%;
         border-radius: 14px 14px 0 0;
-        border: 1px solid var(--cyan);
         border-bottom: none;
+      }
+
+      .evidence-panel {
+        border: 1px solid var(--cyan);
+      }
+
+      .credits-panel {
+        border: 1px solid var(--amber);
       }
     }
 
@@ -841,6 +1004,10 @@
         <span class="case-title">CASE #0417 — THE AI IMPOSTOR</span>
       </div>
       <div class="case-actions">
+        <button class="credits-btn" id="credits-btn" title="Xem thông tin Credits & Nguồn tham khảo">
+          <span>✨</span>
+          <span>CREDITS</span>
+        </button>
         <button class="theme-toggle-btn" id="theme-toggle-btn" title="Chuyển sang Chế độ Ngoài trời (Tương phản cao)">
           <span class="theme-icon" id="theme-icon">☀️</span>
           <span class="theme-label" id="theme-label">NGOÀI TRỜI</span>
@@ -865,9 +1032,14 @@
     <div class="choices" id="choices"></div>
 
     <div class="footer-bar">
-      <button class="evidence-toggle" id="evidence-toggle-btn">
-        🗂 KHO BẰNG CHỨNG <span class="evidence-count" id="evidence-count">0</span>
-      </button>
+      <div class="footer-actions">
+        <button class="evidence-toggle" id="evidence-toggle-btn">
+          🗂 KHO BẰNG CHỨNG <span class="evidence-count" id="evidence-count">0</span>
+        </button>
+        <button class="evidence-toggle credits-toggle" id="footer-credits-btn" title="Xem thông tin Credits">
+          ✨ CREDITS
+        </button>
+      </div>
       <div class="restart-hint" id="restart-hint">Chỉ còn 10 phút — báo cáo phải được tìm lại</div>
     </div>
   </div>
@@ -880,6 +1052,34 @@
       </div>
       <div class="evidence-list" id="evidence-list">
         <div class="evidence-empty">Chưa thu thập bằng chứng nào.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="credits-modal" id="credits-modal">
+    <div class="credits-panel">
+      <div class="credits-panel-head">
+        <span>✨ THÔNG TIN DỰ ÁN & CREDITS</span>
+        <button id="credits-close-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="credits-list">
+        <div class="credit-card">
+          <div class="credit-label">💡 Ý TƯỞNG & LỐI CHƠI</div>
+          <div class="credit-value">Game "Bánh Mì Bách Khoa"</div>
+          <div class="credit-desc">Ý tưởng và cấu trúc giải đố trinh thám tương tác được tham khảo từ game Bánh Mì Bách Khoa.</div>
+        </div>
+
+        <div class="credit-card cyan-card">
+          <div class="credit-label">🎵 ÂM THANH & NHẠC NỀN</div>
+          <div class="credit-value">Suno AI</div>
+          <div class="credit-desc">Các bản nhạc nền kịch tính, dồn dập và bí ẩn xuyên suốt vụ án được tạo bởi Suno AI.</div>
+        </div>
+
+        <div class="credit-card purple-card">
+          <div class="credit-label">🎨 HÌNH ẢNH & MINH HỌA</div>
+          <div class="credit-value">Dreamina AI</div>
+          <div class="credit-desc">Hình ảnh bối cảnh hiện trường, nhân vật, manh mối và kết cục được tạo bằng Dreamina AI.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -1392,6 +1592,30 @@
     imageModal.addEventListener('click', (e) => {
       if (e.target.id === 'image-modal') closeImageModal();
     });
+
+    // ---- Credits modal handlers ----
+    const creditsModal = document.getElementById('credits-modal');
+    const creditsBtn = document.getElementById('credits-btn');
+    const footerCreditsBtn = document.getElementById('footer-credits-btn');
+    const creditsCloseBtn = document.getElementById('credits-close-btn');
+
+    function openCreditsModal() {
+      playSfx('audio/sfx_click.mp3');
+      creditsModal.classList.add('open');
+    }
+
+    function closeCreditsModal() {
+      creditsModal.classList.remove('open');
+    }
+
+    if (creditsBtn) creditsBtn.addEventListener('click', openCreditsModal);
+    if (footerCreditsBtn) footerCreditsBtn.addEventListener('click', openCreditsModal);
+    if (creditsCloseBtn) creditsCloseBtn.addEventListener('click', closeCreditsModal);
+    if (creditsModal) {
+      creditsModal.addEventListener('click', (e) => {
+        if (e.target.id === 'credits-modal') closeCreditsModal();
+      });
+    }
 
     // ---- Init ----
     document.body.addEventListener('click', () => {
