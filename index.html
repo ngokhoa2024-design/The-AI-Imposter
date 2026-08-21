@@ -1006,13 +1006,20 @@
       currentNode: 'intro'
     };
 
-    let timerSeconds = 10 * 60; // 10:00 hiển thị dạng mm:ss (chỉ mang tính không khí, không auto game-over)
+    let timerSeconds = 10 * 60; // 10:00 đếm ngược (hết giờ tự chuyển sang Game Over)
     let timerHandle = null;
 
     function startTimer() {
       clearInterval(timerHandle);
       timerHandle = setInterval(() => {
-        if (timerSeconds <= 0) { clearInterval(timerHandle); return; }
+        if (timerSeconds <= 0) {
+          clearInterval(timerHandle);
+          document.getElementById('clock').textContent = '00:00';
+          if (!storyNodes[state.currentNode]?.isEnd) {
+            goToNode('timeout');
+          }
+          return;
+        }
         timerSeconds--;
         const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
         const s = String(timerSeconds % 60).padStart(2, '0');
@@ -1201,6 +1208,23 @@
         isEnd: true, endType: 'lose',
         onEnter: () => {
           stopTimer();
+          stopAllSfx();
+          bgmWasPlayingBeforePause = false;
+          bgm.pause();
+          bgm.currentTime = 0;
+          playSfx('audio/bgm_game_over.mp3') || playSfx('audio/bgm_gameover.mp3'); /* #audio: audio/bgm_game_over.mp3 */
+        },
+        choices: [{ label: '🔁 Thử lại', go: 'restart' }]
+      },
+
+      timeout: {
+        speaker: 'KẾT QUẢ ĐIỀU TRA',
+        text: 'Đã 15:00! Giờ báo cáo cho Ban Giám hiệu đã bắt đầu. Vì chưa tìm ra laptop và kẻ thủ phạm, buổi báo cáo của Câu lạc bộ AI đã bị hủy bỏ. KẾT QUẢ: PHÁ ÁN THẤT BẠI.',
+        image: 'images/bg_gameover.png', tag: 'HẾT GIỜ — PHÁ ÁN THẤT BẠI',
+        isEnd: true, endType: 'lose',
+        onEnter: () => {
+          stopTimer();
+          stopAllSfx();
           bgmWasPlayingBeforePause = false;
           bgm.pause();
           bgm.currentTime = 0;
